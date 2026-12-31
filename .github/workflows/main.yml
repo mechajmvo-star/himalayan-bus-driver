@@ -1,52 +1,31 @@
-name: Build Himalayan Bus Driver APK
+name: Himalayan Bus Driver
 
 on:
-workflow_dispatch:
-push:
-branches:
-- main
-- master
-
-permissions:
-contents: read
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
 
 jobs:
-build:
-runs-on: ubuntu-latest
-timeout-minutes: 60
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-steps:
-  - name: Checkout source
-    uses: actions/checkout@v4
+      - name: Check game files
+        run: |
+          ls -la
+          test -f index.html
+          test -f dist/bundle.js
 
-  - name: Setup Node.js
-    uses: actions/setup-node@v4
-    with:
-      node-version: '22'
-
-  - name: Setup Java
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: '21'
-
-  - name: Setup Android SDK
-    uses: android-actions/setup-android@v4
-
-  - name: Check project files
-    run: |
-      echo "Checking project structure"
-      ls -la
-      test -f index.html
-      test -f dist/bundle.js
-
-  - name: Upload game source
-    uses: actions/upload-artifact@v4
-    with:
-      name: Himalayan-Bus-Driver-Source
-      path: |
-        index.html
-        dist/
-        assets/
-        src/
-      retention-days: 14
+      - name: Upload game files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Himalayan-Bus-Driver
+          path: |
+            index.html
+            dist/
+            assets/
+            src/

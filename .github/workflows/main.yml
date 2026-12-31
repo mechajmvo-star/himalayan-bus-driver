@@ -1,4 +1,5 @@
-name: Himalayan Bus Driver
+
+name: Build Himalayan Bus Driver APK
 
 on:
   workflow_dispatch:
@@ -7,25 +8,57 @@ on:
       - main
       - master
 
+permissions:
+  contents: read
+
 jobs:
-  check:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check game files
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Prepare web game
         run: |
-          ls -la
           test -f index.html
           test -f dist/bundle.js
+          mkdir -p www
+          cp index.html www/
+          cp -r dist www/
+          if [ -d assets ]; then cp -r assets www/; fi
 
-      - name: Upload game files
+      - name: Create Capacitor Android project
+        run: |
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/android@7
+          npm install --save-dev @capacitor/cli@7
+          npx cap init "Himalayan Bus Driver" "com.mechajmvo.himalayanbusdriver" --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Himalayan-Bus-Driver
-          path: |
-            index.html
-            dist/
-            assets/
-            src/
+          name: Himalayan-Bus-Driver-APK
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14

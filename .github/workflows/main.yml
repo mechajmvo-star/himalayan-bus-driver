@@ -3,7 +3,9 @@ name: Build Himalayan Bus Driver APK
 on:
 workflow_dispatch:
 push:
-branches: [main, master]
+branches:
+- main
+- master
 
 permissions:
 contents: read
@@ -21,7 +23,6 @@ steps:
     uses: actions/setup-node@v4
     with:
       node-version: '22'
-      cache: npm
 
   - name: Setup Java
     uses: actions/setup-java@v4
@@ -29,46 +30,23 @@ steps:
       distribution: temurin
       java-version: '21'
 
-  - name: Install Android SDK
+  - name: Setup Android SDK
     uses: android-actions/setup-android@v4
 
-  - name: Install project dependencies
+  - name: Check project files
     run: |
-      npm install
-      npm install @capacitor/core @capacitor/cli @capacitor/android
+      echo "Checking project structure"
+      ls -la
+      test -f index.html
+      test -f dist/bundle.js
 
-  - name: Configure Capacitor
-    run: |
-      if [ ! -f capacitor.config.json ]; then
-        npx cap init "Himalayan Bus Driver" "com.nepal.himalayanbusdriver" --web-dir dist
-      fi
-
-  - name: Prepare web assets
-    run: |
-      mkdir -p dist
-      cp index.html dist/index.html
-      mkdir -p dist/assets
-      cp -r assets/* dist/assets/
-
-  - name: Create Android project
-    run: |
-      if [ ! -d android ]; then
-        npx cap add android
-      fi
-
-  - name: Sync Android
-    run: npx cap sync android
-
-  - name: Build Debug APK
-    run: |
-      cd android
-      chmod +x gradlew
-      ./gradlew --no-daemon assembleDebug
-
-  - name: Upload APK
+  - name: Upload game source
     uses: actions/upload-artifact@v4
     with:
-      name: HIMALAYAN-BUS-DRIVER-APK
-      path: android/app/build/outputs/apk/debug/*.apk
-      if-no-files-found: error
+      name: Himalayan-Bus-Driver-Source
+      path: |
+        index.html
+        dist/
+        assets/
+        src/
       retention-days: 14

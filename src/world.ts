@@ -211,9 +211,9 @@ export class NepalWorld {
     this.asphaltMat = new THREE.MeshStandardMaterial({
       map: textures.asphalt,
       normalMap: textures.asphaltNormal,
-      normalScale: new THREE.Vector2(0.8, 0.8),
+      normalScale: new THREE.Vector2(1.05, 1.05),
       roughnessMap: textures.asphaltRough,
-      roughness: 0.78,
+      roughness: 0.72,
       metalness: 0.06,
     });
     this.gravelMat = new THREE.MeshStandardMaterial({
@@ -241,7 +241,7 @@ export class NepalWorld {
     this.terrainMat = new THREE.MeshStandardMaterial({
       map: textures.terrain,
       normalMap: textures.terrainNormal,
-      normalScale: new THREE.Vector2(0.95, 0.95),
+      normalScale: new THREE.Vector2(1.15, 1.15),
       roughnessMap: textures.terrainRough,
       vertexColors: true,
       roughness: 0.93,
@@ -775,8 +775,8 @@ export class NepalWorld {
     });
 
     const rings = [
-      { innerR: 290, outerR: 620, maxH: 210, baseY: -35, snowLine: 0.68, segA: 96, segR: 12 },
-      { innerR: 540, outerR: 1120, maxH: 430, baseY: -45, snowLine: 0.52, segA: 120, segR: 16 },
+      { innerR: 290, outerR: 620, maxH: 210, baseY: -35, snowLine: 0.68, segA: 128, segR: 16 },
+      { innerR: 540, outerR: 1120, maxH: 430, baseY: -45, snowLine: 0.52, segA: 144, segR: 20 },
     ];
 
     for (let ringIdx = 0; ringIdx < rings.length; ringIdx++) {

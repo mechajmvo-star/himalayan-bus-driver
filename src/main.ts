@@ -80,7 +80,7 @@ class HimalayanBusGame {
     this.renderer.toneMapping = THREE.AgXToneMapping;
     this.renderer.toneMappingExposure = 1.06;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
     this.fog = new THREE.FogExp2('#b6d2e8', 0.0019);
@@ -94,7 +94,7 @@ class HimalayanBusGame {
 
     this.sunLight = new THREE.DirectionalLight('#fff5e0', 2.6);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.set(1024, 1024);
+    this.sunLight.shadow.mapSize.set(1536, 1536);
     this.sunLight.shadow.camera.near = 2;
     this.sunLight.shadow.camera.far = 180;
     this.sunLight.shadow.bias = -0.0005;
@@ -220,7 +220,7 @@ class HimalayanBusGame {
               tex.wrapS = THREE.RepeatWrapping;
               tex.wrapT = THREE.RepeatWrapping;
               tex.repeat.set(repeatX, repeatY);
-              tex.anisotropy = 4;
+              tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
             }
             resolve(tex);
           },
@@ -287,7 +287,7 @@ class HimalayanBusGame {
     // Bake PMREM reflections from equirectangular Himalayan sky
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromEquirectangular(sky).texture;
-    this.scene.environmentIntensity = 0.6;
+    this.scene.environmentIntensity = 0.82;
     pmrem.dispose();
 
     this.rapierWorld = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
@@ -600,7 +600,9 @@ class HimalayanBusGame {
 
   private applyGraphicsPreset(preset: GraphicsPreset): void {
     const baseDpr = preset === 'low' ? 1 : preset === 'medium' ? 1.25 : preset === 'high' ? 1.5 : 2;
-    const maxDpr = this.save.settings.batterySaver ? Math.min(1, baseDpr) : baseDpr;
+    const mobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const deviceCap = mobileDevice ? 1.25 : 1.5;
+    const maxDpr = this.save.settings.batterySaver ? 1 : Math.min(baseDpr, deviceCap);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     this.renderer.shadowMap.enabled = preset !== 'low' && !this.save.settings.batterySaver;
     if (this.world && this.bus) {

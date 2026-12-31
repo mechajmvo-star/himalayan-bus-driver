@@ -258,7 +258,7 @@ export class BusController {
     const rbDesc = RAPIER.RigidBodyDesc.dynamic()
       .setTranslation(spawnPos.x, spawnPos.y + 1.25, spawnPos.z)
       .setRotation({ x: q.x, y: q.y, z: q.z, w: q.w })
-      .setLinearDamping(0.28)
+      .setLinearDamping(0.04)
       .setAngularDamping(2.6);
     this.body = rapierWorld.createRigidBody(rbDesc);
 
@@ -538,7 +538,7 @@ export class BusController {
     // RPM & Engine Torque Curve (clutch disconnects engine from drivetrain in manual mode!)
     const gearRatio = GEAR_RATIOS[this.gear] ?? 0;
     const clutchEngage = transmission === 'manual' ? Math.max(0, 1 - input.clutch) : 1;
-    const gearTopMs = ((this.spec.maxSpeedKmh / 3.6) * (GEAR_MAX_FRAC[this.gear] ?? 1)) * (1 + (this.upgrades.engineLevel - 1) * 0.06);
+    const gearTopMs = ((this.spec.maxSpeedKmh * 1.20 / 3.6) * (GEAR_MAX_FRAC[this.gear] ?? 1)) * (1 + (this.upgrades.engineLevel - 1) * 0.06);
     const speedRatioInGear = gearTopMs > 0.5 ? Math.abs(forwardSpeed) / gearTopMs : 0;
     const loadRpmBoost = Math.max(0, routeSample.gradeDeg) * input.throttle * 42;
     const coupledRpm = 780 + speedRatioInGear * 2280 + input.throttle * 260 + loadRpmBoost;
@@ -581,7 +581,7 @@ export class BusController {
     if (grounded) {
       const engineUpgradeMult = 1 + (this.upgrades.engineLevel - 1) * 0.16;
       const canDrive = this.fuel > 0.01 && !this.handbrake && !this.doorOpen && this.damage < 99;
-      const maxSpeedMs = (this.spec.maxSpeedKmh / 3.6) * (1 + (this.upgrades.engineLevel - 1) * 0.06);
+      const maxSpeedMs = (this.spec.maxSpeedKmh * 1.20 / 3.6) * (1 + (this.upgrades.engineLevel - 1) * 0.06);
 
       // Gravity along the road grade (g·sinθ). Positive gradeDeg = uphill (pulls backward).
       const slopeGravityAccel = gradeAccel(routeSample.gradeDeg);
@@ -675,8 +675,6 @@ export class BusController {
         }
       }
 
-      this.body.setLinvel({ x: newVel.x, y: newVel.y, z: newVel.z }, true);
-
       // Steering: the front wheels set the turn radius (bicycle model with understeer). Tyre grip and the
       // rollover limit cap the lateral acceleration, so a fast bus runs wide on hairpins instead of turning on a dime.
       this.wheelAngleRad = THREE.MathUtils.clamp(
@@ -693,6 +691,13 @@ export class BusController {
       const av = this.body.angvel();
       const rollPush = -this.smoothSteer * Math.max(0, speedKmh - 28) * 0.014;
       this.body.setAngvel({ x: av.x * 0.85, y: yawRate, z: av.z * 0.82 + rollPush * dt * 8 }, true);
+
+      // Preserve forward momentum through a turn. The bus heading rotates during
+      // the next Rapier step, so rotate the planar velocity by the same yaw delta.
+      // Without this, the next frame sees the old world-space velocity as lateral
+      // slip and lateralDamp removes it, making the bus lose speed just by steering.
+      newVel.applyAxisAngle(new THREE.Vector3(0, 1, 0), yawRate * dt);
+      this.body.setLinvel({ x: newVel.x, y: newVel.y, z: newVel.z }, true);
 
       const euler = new THREE.Euler().setFromQuaternion(quat, 'YXZ');
       if (Math.abs(euler.z) < 0.45 && speedKmh < 62) {

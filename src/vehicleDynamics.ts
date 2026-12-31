@@ -45,7 +45,7 @@ export const ROOF_LUGGAGE_KG = 90;
  * factor × this scale ÷ loaded mass. Calibrated so a loaded 9.2 t bus reaches
  * roughly 2.7 m/s² in 1st gear, about half of the previous arcade value.
  */
-export const DRIVE_FORCE_SCALE = 11.5;
+export const DRIVE_FORCE_SCALE = 14.0; // stronger acceleration (+22%)
 
 /**
  * Aerodynamic drag per unit mass (m⁻¹): decel = AERO_DRAG_K · v².
@@ -54,7 +54,7 @@ export const DRIVE_FORCE_SCALE = 11.5;
 export const AERO_DRAG_K = 0.00045;
 
 /** Engine-braking decel per gear (index = gear, m/s²) at reference rpm. Gear 1 is strongest. */
-const ENGINE_BRAKE_BY_GEAR = [0, 5.2, 3.4, 2.2, 1.5, 1.1, 0.8];
+const ENGINE_BRAKE_BY_GEAR = [0, 1.35, 1.05, 0.78, 0.55, 0.38, 0.26];
 
 /**
  * Normalised diesel torque curve, peak = 1.0 at about 1,500 rpm. Shape of a

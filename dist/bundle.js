@@ -1440,9 +1440,9 @@ var NepalWorld = class {
     this.asphaltMat = new THREE.MeshStandardMaterial({
       map: textures.asphalt,
       normalMap: textures.asphaltNormal,
-      normalScale: new THREE.Vector2(0.8, 0.8),
+      normalScale: new THREE.Vector2(1.05, 1.05),
       roughnessMap: textures.asphaltRough,
-      roughness: 0.78,
+      roughness: 0.72,
       metalness: 0.06
     });
     this.gravelMat = new THREE.MeshStandardMaterial({
@@ -1470,7 +1470,7 @@ var NepalWorld = class {
     this.terrainMat = new THREE.MeshStandardMaterial({
       map: textures.terrain,
       normalMap: textures.terrainNormal,
-      normalScale: new THREE.Vector2(0.95, 0.95),
+      normalScale: new THREE.Vector2(1.15, 1.15),
       roughnessMap: textures.terrainRough,
       vertexColors: true,
       roughness: 0.93,
@@ -1924,8 +1924,8 @@ var NepalWorld = class {
       metalness: 0.02
     });
     const rings = [
-      { innerR: 290, outerR: 620, maxH: 210, baseY: -35, snowLine: 0.68, segA: 96, segR: 12 },
-      { innerR: 540, outerR: 1120, maxH: 430, baseY: -45, snowLine: 0.52, segA: 120, segR: 16 }
+      { innerR: 290, outerR: 620, maxH: 210, baseY: -35, snowLine: 0.68, segA: 128, segR: 16 },
+      { innerR: 540, outerR: 1120, maxH: 430, baseY: -45, snowLine: 0.52, segA: 144, segR: 20 }
     ];
     for (let ringIdx = 0; ringIdx < rings.length; ringIdx++) {
       const cfg = rings[ringIdx];
@@ -4778,7 +4778,7 @@ var HimalayanBusGame = class {
     this.renderer.toneMapping = THREE5.AgXToneMapping;
     this.renderer.toneMappingExposure = 1.06;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE5.PCFShadowMap;
+    this.renderer.shadowMap.type = THREE5.PCFSoftShadowMap;
     this.scene = new THREE5.Scene();
     this.fog = new THREE5.FogExp2("#b6d2e8", 19e-4);
     this.scene.fog = this.fog;
@@ -4788,7 +4788,7 @@ var HimalayanBusGame = class {
     this.scene.add(this.hemiLight);
     this.sunLight = new THREE5.DirectionalLight("#fff5e0", 2.6);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.set(1024, 1024);
+    this.sunLight.shadow.mapSize.set(1536, 1536);
     this.sunLight.shadow.camera.near = 2;
     this.sunLight.shadow.camera.far = 180;
     this.sunLight.shadow.bias = -5e-4;
@@ -4904,7 +4904,7 @@ var HimalayanBusGame = class {
             tex.wrapS = THREE5.RepeatWrapping;
             tex.wrapT = THREE5.RepeatWrapping;
             tex.repeat.set(repeatX, repeatY);
-            tex.anisotropy = 4;
+            tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
           }
           resolve(tex);
         },
@@ -4967,7 +4967,7 @@ var HimalayanBusGame = class {
     this.trafficGltfScene = trafficGltf.scene;
     const pmrem = new THREE5.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromEquirectangular(sky).texture;
-    this.scene.environmentIntensity = 0.6;
+    this.scene.environmentIntensity = 0.82;
     pmrem.dispose();
     this.rapierWorld = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
     this.applyGraphicsPreset(this.save.settings.graphics);
